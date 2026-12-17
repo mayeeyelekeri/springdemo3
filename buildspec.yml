@@ -70,7 +70,7 @@ phases:
       
       # Generate Imagedefinitions.json file which is required to perform deployment 
       #- printf '[{"name":"%s","imageUri":"%s%s%s"}]' "$container_name" "$accountName"/"$image_name":"$commitId" > imagedefinitions.json
-      - printf '[{"name":"springdemo","imageUri":"%s"}]' "$REPO_URI:$IMAGE_TAG" > imagedefinitions.json 
+      - printf '[{"name":"SpringDemo","imageUri":"%s"}]' "$REPO_URI:$IMAGE_TAG" > imagedefinitions.json 
       - cat imagedefinitions.json 
       
 artifacts:
