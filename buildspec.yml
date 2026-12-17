@@ -1,0 +1,80 @@
+version: 0.2
+
+env: 
+  variables: 
+    task_name: "springdemo" 
+    container_name: "SpringDemo" 
+    postfix: "dkr.ecr.us-east-1.amazonaws.com"
+    
+  parameter-store:
+      springdemo_image_repo: /dev/ecs/ecr_repository
+      container_name: /dev/ecs/container_name
+      image_name: /dev/ecs/image_name
+phases:
+
+  install:
+
+    commands:
+      - echo Pre-Build started on `date`
+
+  pre-build: 
+    commands: 
+      - echo Starting Pre-build stage 
+      - echo image repo $springdemo_image_repo
+      - accountID=`aws sts get-caller-identity --query Account --output text`
+      - echo accountID = $accountID
+      - echo aws region = $AWS_REGION 
+      - echo account ID prefix value = $accountId.dkr.ecr.us-east-1.amazonaws.com 
+      - accountName=$accountID.$postfix
+      - echo accountName = $accountName 
+      - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $accountName 
+      - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_https://amazonaws.com
+      - echo REPO_URI is $REPO_URI 
+      - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - echo IMAGE_TAG is $IMAGE_TAG 
+
+        
+      # Get current time for commitId
+      - commitId=`date +%s`
+      - echo commitID is $commitId
+
+  build:
+    commands:
+      - echo Build started on `date`
+      - javac --version 
+      - java --version
+      - which java 
+      - which javac 
+      - ls -lrt /usr/bin/java 
+      - ls -lrt /usr/bin/javac 
+
+      - mvn clean package -Dmaven.test.skip=true
+      - echo Build Ended on `date`
+
+      # Create Image 
+      - echo Building image .... 
+      - docker build -t $REPO_URI:latest 
+      - docker tag $REPO_URI:latest $REPO_URI:$IMAGE_TAG
+      - docker images 
+
+  post_build:
+    commands:
+      - echo bucket name is $BUCKET_NAME
+      
+      - pwd 
+      - ls -lrt
+      
+      - echo Pushing both the tags to ECR 
+      - docker push $REPO_URI:latest 
+      - docker push $REPO_URI:$IMAGE_TAG 
+      
+      # Generate Imagedefinitions.json file which is required to perform deployment 
+      - printf '[{"name":"%s","imageUri":"%s%s%s"}]' "$container_name" "$accountName"/"$image_name":"$commitId" > imagedefinitions.json
+      - printf '[{"name":"app","imageUri":"%s"}]' "$REPO_URI:$IMAGE_TAG" > imagedefinitions.json 
+      - cat imagedefinitions.json 
+      
+artifacts:
+  files:
+    - imagedefinitions.json
+  discard-paths: no  
+
