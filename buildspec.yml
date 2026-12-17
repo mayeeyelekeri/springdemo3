@@ -53,7 +53,7 @@ phases:
 
       # Create Image 
       - echo Building image .... 
-      - docker build -t $REPO_URI:latest 
+      - docker build -t $REPO_URI:latest .  
       - docker tag $REPO_URI:latest $REPO_URI:$IMAGE_TAG
       - docker images 
 
