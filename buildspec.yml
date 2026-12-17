@@ -17,7 +17,7 @@ phases:
     commands:
       - echo Pre-Build started on `date`
 
-  pre-build: 
+  pre_build: 
     commands: 
       - echo Starting Pre-build stage 
       - echo image repo $springdemo_image_repo
