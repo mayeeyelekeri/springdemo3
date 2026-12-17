@@ -28,7 +28,7 @@ phases:
       - accountName=$accountID.$postfix
       - echo accountName = $accountName 
       - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $accountName 
-      - REPO_URI=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_https://amazonaws.com
+      - REPO_URI=`aws ecr describe-repositories --repository-names springdemo   --query 'repositories[0].repositoryUri'   --output text` 
       - echo REPO_URI is $REPO_URI 
       - IMAGE_TAG=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
       - echo IMAGE_TAG is $IMAGE_TAG 
